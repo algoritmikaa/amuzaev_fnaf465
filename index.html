@@ -1,0 +1,1542 @@
+м<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Мини-Игры Хаб (обновлённые гонки)</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --card: #16213e;
+            --accent: #e94560;
+            --accent2: #0f3460;
+            --gold: #f5c518;
+            --green: #4caf84;
+            --text: #e0e0e0;
+            --text2: #b0b0b0;
+            --border: #2a2a4a;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(233, 68, 96, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 60%, rgba(15, 52, 96, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(245, 197, 24, 0.04) 0%, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(233, 68, 96, 0.05), transparent, rgba(245, 197, 24, 0.05), transparent);
+            animation: headerGlow 8s linear infinite;
+        }
+        @keyframes headerGlow {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .header h1 {
+            font-size: 2.4em;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #e94560, #f5c518, #e94560);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleShine 3s ease-in-out infinite;
+        }
+        @keyframes titleShine {
+            0%,
+            100% {
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(1.3);
+            }
+        }
+        .header .subtitle {
+            position: relative;
+            z-index: 1;
+            color: var(--text2);
+            font-size: 0.95em;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .game-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .game-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(233, 68, 96, 0.25);
+        }
+        .game-card:active {
+            transform: scale(0.96);
+            transition: 0.1s;
+        }
+        .game-card .icon {
+            font-size: 3em;
+            transition: var(--transition);
+        }
+        .game-card:hover .icon {
+            transform: scale(1.2) rotate(-5deg);
+        }
+        .game-card .name {
+            font-weight: 700;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+        .game-card .badge {
+            font-size: 0.7em;
+            background: var(--accent);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .game-card.baggage-card {
+            border: 2px solid #f5c51855;
+            background: linear-gradient(135deg, #1a1a2e, #1f1f35);
+        }
+        .game-card.baggage-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 12px 40px rgba(245, 197, 24, 0.3);
+        }
+        .game-card.baggage-card .badge {
+            background: var(--gold);
+            color: #1a1a2e;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 197, 24, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 0 14px rgba(245, 197, 24, 0);
+            }
+        }
+
+        .game-panel {
+            display: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            animation: fadeIn 0.35s ease;
+        }
+        .game-panel.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .back-btn {
+            align-self: flex-start;
+            padding: 10px 20px;
+            background: var(--accent2);
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            font-size: 0.9em;
+        }
+        .back-btn:hover {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+        .game-title {
+            font-size: 1.5em;
+            font-weight: 800;
+            text-align: center;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+        .game-score {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+        canvas {
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+            background: #0a0a18;
+            border: 2px solid var(--border);
+        }
+
+        .block-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 3px;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .block-cell {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+            min-width: 28px;
+        }
+        .block-cell:hover {
+            transform: scale(1.1);
+            z-index: 2;
+            box-shadow: 0 0 20px currentColor;
+        }
+        .block-cell.destroyed {
+            animation: pop 0.3s ease forwards;
+        }
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.4);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+        .puzzle-cell {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.4em;
+            cursor: pointer;
+            transition: 0.15s;
+            background: var(--accent);
+            color: #fff;
+            min-width: 55px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .puzzle-cell:hover {
+            transform: scale(1.06);
+            box-shadow: 0 8px 24px rgba(233, 68, 96, 0.5);
+        }
+        .puzzle-cell.empty {
+            background: transparent;
+            cursor: default;
+            box-shadow: none;
+            border: 2px dashed #333;
+        }
+        .puzzle-cell.empty:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .baggage-scene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .suitcase-container {
+            position: relative;
+            width: 200px;
+            height: 140px;
+            perspective: 800px;
+        }
+        .suitcase {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .suitcase.open {
+            transform: rotateX(-130deg);
+        }
+        .suitcase-front,
+        .suitcase-inside {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+        }
+        .suitcase-front {
+            background: linear-gradient(135deg, #5c3d2e, #7b5b3a);
+            border: 4px solid #8b6914;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .suitcase-front .lock-icon {
+            font-size: 0.5em;
+            color: #f5c518;
+            animation: lockBlink 1s ease-in-out infinite;
+        }
+        @keyframes lockBlink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+        .suitcase-inside {
+            background: #1a0a0a;
+            border: 4px solid #8b6914;
+            transform: rotateX(180deg);
+            flex-wrap: wrap;
+            padding: 10px;
+            gap: 4px;
+            font-size: 1.5em;
+            overflow-y: auto;
+            align-content: flex-start;
+            justify-content: center;
+        }
+        .item-found {
+            font-size: 0.6em;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: #2a1a1a;
+            border: 1px solid #444;
+            animation: itemAppear 0.4s ease;
+        }
+        .item-found.prohibited {
+            border-color: #e94560;
+            background: #3a1020;
+            animation: itemAppear 0.4s ease, dangerPulse 0.6s ease-in-out 2;
+        }
+        @keyframes itemAppear {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        @keyframes dangerPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(233, 68, 96, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 20px 8px rgba(233, 68, 96, 0.8);
+            }
+        }
+        .baggage-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .baggage-btn {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: var(--transition);
+            font-size: 0.95em;
+            color: #fff;
+        }
+        .baggage-btn.inspect {
+            background: #4a90d9;
+        }
+        .baggage-btn.pass {
+            background: var(--green);
+        }
+        .baggage-btn.police {
+            background: #e94560;
+        }
+        .baggage-btn:hover {
+            transform: scale(1.07);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        .baggage-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .feedback-msg {
+            font-weight: 700;
+            font-size: 1.1em;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+        .feedback-msg.correct {
+            background: #1a3a1a;
+            color: #4caf84;
+            border: 1px solid #4caf84;
+        }
+        .feedback-msg.wrong {
+            background: #3a1a1a;
+            color: #e94560;
+            border: 1px solid #e94560;
+        }
+
+        .racing-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .game-card {
+                padding: 14px;
+                gap: 6px;
+            }
+            .game-card .icon {
+                font-size: 2.2em;
+            }
+            .game-card .name {
+                font-size: 0.85em;
+            }
+            .header h1 {
+                font-size: 1.5em;
+            }
+            .block-grid {
+                max-width: 280px;
+                gap: 2px;
+            }
+            .block-cell {
+                min-width: 22px;
+            }
+            .puzzle-grid {
+                max-width: 260px;
+            }
+            .puzzle-cell {
+                min-width: 40px;
+                font-size: 1em;
+            }
+            canvas {
+                max-width: 100%;
+            }
+            .baggage-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container" id="mainContainer">
+        <div class="header">
+            <h1>🎮 МИНИ-ИГРЫ ХАБ</h1>
+            <p class="subtitle">6 игр + проверка багажа • Обновлённые гонки!</p>
+        </div>
+
+        <div class="games-grid" id="gamesGrid">
+            <div class="game-card" onclick="openGame('blockblast')">
+                <span class="icon">💥</span>
+                <span class="name">Блок Баст</span>
+                <span class="badge">КЛИКЕР</span>
+            </div>
+            <div class="game-card" onclick="openGame('puzzle')">
+                <span class="icon">🧩</span>
+                <span class="name">Пятнашка</span>
+                <span class="badge">ЛОГИКА</span>
+            </div>
+            <div class="game-card" onclick="openGame('snake')">
+                <span class="icon">🐍</span>
+                <span class="name">Змейка</span>
+                <span class="badge">АРКАДА</span>
+            </div>
+            <div class="game-card" onclick="openGame('racing1')">
+                <span class="icon">🏎️</span>
+                <span class="name">Гонки</span>
+                <span class="badge">СКОРОСТЬ</span>
+            </div>
+            <div class="game-card" onclick="openGame('racing2d')">
+                <span class="icon">🚗</span>
+                <span class="name">Гонки 2D</span>
+                <span class="badge">ДРИФТ</span>
+            </div>
+            <div class="game-card" onclick="openGame('tetris')">
+                <span class="icon">🧱</span>
+                <span class="name">Тетрис</span>
+                <span class="badge">КЛАССИКА</span>
+            </div>
+            <div class="game-card baggage-card" onclick="openGame('baggage')">
+                <span class="icon">🧳</span>
+                <span class="name">Проверка багажа</span>
+                <span class="badge">ТАМОЖНЯ</span>
+            </div>
+        </div>
+
+        <!-- BLOCK BLAST PANEL -->
+        <div class="game-panel" id="panel-blockblast">
+            <button class="back-btn" onclick="closeGame('blockblast')">← Назад</button>
+            <div class="game-title">💥 Блок Баст</div>
+            <div class="game-score">Очки: <span id="bbScore">0</span></div>
+            <div class="block-grid" id="blockGrid"></div>
+            <button class="back-btn" style="align-self:center;background:var(--accent);" onclick="resetBlockBlast()">🔄 Новая игра</button>
+        </div>
+
+        <!-- 15 PUZZLE PANEL -->
+        <div class="game-panel" id="panel-puzzle">
+            <button class="back-btn" onclick="closeGame('puzzle')">← Назад</button>
+            <div class="game-title">🧩 Пятнашка (15)</div>
+            <div class="game-score">Ходов: <span id="puzzleMoves">0</span></div>
+            <div class="puzzle-grid" id="puzzleGrid"></div>
+            <button class="back-btn" style="align-self:center;background:var(--accent);" onclick="resetPuzzle()">🔄 Перемешать</button>
+        </div>
+
+        <!-- SNAKE PANEL -->
+        <div class="game-panel" id="panel-snake">
+            <button class="back-btn" onclick="closeGame('snake')">← Назад</button>
+            <div class="game-title">🐍 Змейка</div>
+            <div class="game-score">Счёт: <span id="snakeScore">0</span> | Лучший: <span id="snakeBest">0</span></div>
+            <canvas id="snakeCanvas" width="400" height="400"></canvas>
+            <p style="text-align:center;color:var(--text2);">Стрелки / WASD для управления</p>
+        </div>
+
+        <!-- RACING 1 PANEL (ОБНОВЛЁН: только машины, быстрее) -->
+        <div class="game-panel" id="panel-racing1">
+            <button class="back-btn" onclick="closeGame('racing1')">← Назад</button>
+            <div class="game-title">🏎️ Гонки (обгон)</div>
+            <div class="racing-stats">
+                <span>🏆 <span id="r1Score">0</span></span>
+                <span>💥 <span id="r1Lives">3</span> жизней</span>
+            </div>
+            <canvas id="racing1Canvas" width="400" height="500"></canvas>
+            <p style="text-align:center;color:var(--text2);">← → или A/D для движения</p>
+        </div>
+
+        <!-- RACING 2D PANEL (ОБНОВЛЁН: машины + мелкие препятствия, быстрее) -->
+        <div class="game-panel" id="panel-racing2d">
+            <button class="back-btn" onclick="closeGame('racing2d')">← Назад</button>
+            <div class="game-title">🚗 Гонки 2D (трафик)</div>
+            <div class="racing-stats">
+                <span>🏆 <span id="r2Score">0</span></span>
+                <span>⛽ <span id="r2Fuel">100</span>%</span>
+            </div>
+            <canvas id="racing2dCanvas" width="400" height="500"></canvas>
+            <p style="text-align:center;color:var(--text2);">Стрелки / WASD для движения</p>
+        </div>
+
+        <!-- TETRIS PANEL -->
+        <div class="game-panel" id="panel-tetris">
+            <button class="back-btn" onclick="closeGame('tetris')">← Назад</button>
+            <div class="game-title">🧱 Тетрис</div>
+            <div class="game-score">Счёт: <span id="tetrisScore">0</span> | Линий: <span id="tetrisLines">0</span></div>
+            <canvas id="tetrisCanvas" width="300" height="500"></canvas>
+            <p style="text-align:center;color:var(--text2);">← → двигать • ↑ вращать • ↓ уронить</p>
+        </div>
+
+        <!-- BAGGAGE CHECK PANEL -->
+        <div class="game-panel" id="panel-baggage">
+            <button class="back-btn" onclick="closeGame('baggage')">← Назад</button>
+            <div class="game-title">🧳 Проверка багажа</div>
+            <div class="game-score">✅ Правильно: <span id="bagCorrect">0</span> | ❌ Ошибок: <span id="bagWrong">0</span> | 📦 Багаж #<span id="bagRound">1</span></div>
+            <div class="baggage-scene">
+                <div class="suitcase-container">
+                    <div class="suitcase" id="suitcase">
+                        <div class="suitcase-front">
+                            🧳
+                            <span class="lock-icon">🔒</span>
+                        </div>
+                        <div class="suitcase-inside" id="suitcaseInside"></div>
+                    </div>
+                </div>
+                <p style="color:var(--text2);text-align:center;" id="bagHint">👆 Нажми на чемодан или кнопку "Проверка" чтобы открыть</p>
+                <div class="baggage-buttons">
+                    <button class="baggage-btn inspect" id="btnInspect" onclick="inspectBaggage()">🔍 Проверка</button>
+                    <button class="baggage-btn pass" id="btnPass" onclick="decideBaggage('pass')" disabled>✅ Пропустить</button>
+                    <button class="baggage-btn police" id="btnPolice" onclick="decideBaggage('police')" disabled>🚔 Вызвать полицию</button>
+                </div>
+                <div class="feedback-msg" id="bagFeedback" style="display:none;"></div>
+                <button class="back-btn" style="align-self:center;background:var(--accent);" onclick="nextBaggage()" id="btnNextBag" disabled>📦 Следующий багаж ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let activeGamePanel = null;
+        let animationIds = {};
+
+        function openGame(gameId) {
+            if (activeGamePanel) {
+                closeGame(activeGamePanel);
+            }
+            const panel = document.getElementById('panel-' + gameId);
+            if (panel) {
+                panel.classList.add('active');
+                activeGamePanel = gameId;
+                document.getElementById('gamesGrid').style.display = 'none';
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                switch (gameId) {
+                    case 'blockblast': initBlockBlast(); break;
+                    case 'puzzle': initPuzzle(); break;
+                    case 'snake': initSnake(); break;
+                    case 'racing1': initRacing1(); break;
+                    case 'racing2d': initRacing2D(); break;
+                    case 'tetris': initTetris(); break;
+                    case 'baggage': initBaggage(); break;
+                }
+            }
+        }
+
+        function closeGame(gameId) {
+            const panel = document.getElementById('panel-' + gameId);
+            if (panel) panel.classList.remove('active');
+            document.getElementById('gamesGrid').style.display = 'grid';
+            if (animationIds[gameId]) {
+                cancelAnimationFrame(animationIds[gameId]);
+                delete animationIds[gameId];
+            }
+            activeGamePanel = null;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== BLOCK BLAST ====================
+        const BLOCK_COLORS = ['#e94560', '#f5c518', '#4caf84', '#4a90d9', '#9b59b6', '#e67e22', '#1abc9c', '#ff6b6b'];
+        let bbScore = 0;
+        let blockGridData = [];
+
+        function initBlockBlast() {
+            bbScore = 0;
+            document.getElementById('bbScore').textContent = '0';
+            blockGridData = [];
+            const grid = document.getElementById('blockGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 64; i++) {
+                const color = BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)];
+                blockGridData.push({ color, alive: true });
+                const cell = document.createElement('div');
+                cell.className = 'block-cell';
+                cell.style.backgroundColor = color;
+                cell.dataset.index = i;
+                cell.addEventListener('click', () => blastBlock(i, cell));
+                grid.appendChild(cell);
+            }
+        }
+
+        function blastBlock(index, cell) {
+            if (!blockGridData[index].alive) return;
+            blockGridData[index].alive = false;
+            cell.classList.add('destroyed');
+            bbScore += 10;
+            const color = blockGridData[index].color;
+            const neighbors = getNeighbors(index);
+            let chainCount = 0;
+            neighbors.forEach(ni => {
+                if (blockGridData[ni] && blockGridData[ni].alive && blockGridData[ni].color === color) {
+                    chainCount++;
+                    setTimeout(() => {
+                        const nCell = document.querySelector(`.block-cell[data-index="${ni}"]`);
+                        if (nCell && blockGridData[ni].alive) {
+                            blockGridData[ni].alive = false;
+                            nCell.classList.add('destroyed');
+                            bbScore += 15;
+                            document.getElementById('bbScore').textContent = bbScore;
+                        }
+                    }, 80 * chainCount);
+                }
+            });
+            bbScore += chainCount * 5;
+            document.getElementById('bbScore').textContent = bbScore;
+            setTimeout(() => {
+                if (blockGridData[index] && !blockGridData[index].alive) {
+                    const newColor = BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)];
+                    blockGridData[index] = { color: newColor, alive: true };
+                    cell.classList.remove('destroyed');
+                    cell.style.backgroundColor = newColor;
+                }
+            }, 600 + Math.random() * 400);
+        }
+
+        function getNeighbors(index) {
+            const row = Math.floor(index / 8);
+            const col = index % 8;
+            const result = [];
+            if (row > 0) result.push(index - 8);
+            if (row < 7) result.push(index + 8);
+            if (col > 0) result.push(index - 1);
+            if (col < 7) result.push(index + 1);
+            return result;
+        }
+
+        function resetBlockBlast() {
+            initBlockBlast();
+        }
+
+        // ==================== 15 PUZZLE ====================
+        let puzzleTiles = [];
+        let puzzleMoves = 0;
+
+        function initPuzzle() {
+            puzzleTiles = Array.from({ length: 15 }, (_, i) => i + 1);
+            puzzleTiles.push(0);
+            puzzleMoves = 0;
+            document.getElementById('puzzleMoves').textContent = '0';
+            shufflePuzzle();
+            renderPuzzle();
+        }
+
+        function shufflePuzzle() {
+            do {
+                for (let i = puzzleTiles.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [puzzleTiles[i], puzzleTiles[j]] = [puzzleTiles[j], puzzleTiles[i]];
+                }
+            } while (!isSolvable() || isSolved());
+            puzzleMoves = 0;
+            document.getElementById('puzzleMoves').textContent = '0';
+        }
+
+        function isSolvable() {
+            let inv = 0;
+            const arr = puzzleTiles.filter(t => t !== 0);
+            for (let i = 0; i < arr.length; i++)
+                for (let j = i + 1; j < arr.length; j++)
+                    if (arr[i] > arr[j]) inv++;
+            const emptyRow = Math.floor(puzzleTiles.indexOf(0) / 4);
+            return (inv + emptyRow + 1) % 2 === 0;
+        }
+
+        function isSolved() {
+            return puzzleTiles.slice(0, 15).every((t, i) => t === i + 1) && puzzleTiles[15] === 0;
+        }
+
+        function renderPuzzle() {
+            const grid = document.getElementById('puzzleGrid');
+            grid.innerHTML = '';
+            puzzleTiles.forEach((tile, i) => {
+                const cell = document.createElement('div');
+                cell.className = 'puzzle-cell' + (tile === 0 ? ' empty' : '');
+                cell.textContent = tile === 0 ? '' : tile;
+                if (tile !== 0) {
+                    cell.addEventListener('click', () => movePuzzleTile(i));
+                }
+                grid.appendChild(cell);
+            });
+        }
+
+        function movePuzzleTile(index) {
+            const emptyIndex = puzzleTiles.indexOf(0);
+            const validMoves = getPuzzleNeighbors(emptyIndex);
+            if (validMoves.includes(index)) {
+                [puzzleTiles[index], puzzleTiles[emptyIndex]] = [puzzleTiles[emptyIndex], puzzleTiles[index]];
+                puzzleMoves++;
+                document.getElementById('puzzleMoves').textContent = puzzleMoves;
+                renderPuzzle();
+                if (isSolved()) {
+                    setTimeout(() => alert('🎉 Поздравляем! Вы собрали пятнашку за ' + puzzleMoves + ' ходов!'), 200);
+                }
+            }
+        }
+
+        function getPuzzleNeighbors(index) {
+            const row = Math.floor(index / 4);
+            const col = index % 4;
+            const result = [];
+            if (row > 0) result.push(index - 4);
+            if (row < 3) result.push(index + 4);
+            if (col > 0) result.push(index - 1);
+            if (col < 3) result.push(index + 1);
+            return result;
+        }
+
+        function resetPuzzle() {
+            shufflePuzzle();
+            renderPuzzle();
+        }
+
+        // ==================== SNAKE ====================
+        let snakeState = {};
+        let snakeBest = parseInt(localStorage.getItem('snakeBest') || '0');
+
+        function initSnake() {
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            document.getElementById('snakeBest').textContent = snakeBest;
+            snakeState = {
+                ctx, canvas,
+                snake: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }],
+                food: { x: 15, y: 10 },
+                dir: { x: 1, y: 0 },
+                score: 0, gameOver: false, speed: 120, lastMove: 0, gridSize: 20,
+            };
+            document.getElementById('snakeScore').textContent = '0';
+            spawnSnakeFood();
+            document.addEventListener('keydown', snakeKeyHandler);
+            if (animationIds['snake']) cancelAnimationFrame(animationIds['snake']);
+            animationIds['snake'] = requestAnimationFrame(snakeLoop);
+        }
+
+        function snakeKeyHandler(e) {
+            if (activeGamePanel !== 'snake') return;
+            const s = snakeState;
+            const key = e.key.toLowerCase();
+            if (key === 'arrowup' || key === 'w') { if (s.dir.y === 0) s.dir = { x: 0, y: -1 }; }
+            if (key === 'arrowdown' || key === 's') { if (s.dir.y === 0) s.dir = { x: 0, y: 1 }; }
+            if (key === 'arrowleft' || key === 'a') { if (s.dir.x === 0) s.dir = { x: -1, y: 0 }; }
+            if (key === 'arrowright' || key === 'd') { if (s.dir.x === 0) s.dir = { x: 1, y: 0 }; }
+            if (key === ' ' && s.gameOver) { initSnake(); return; }
+            e.preventDefault();
+        }
+
+        function spawnSnakeFood() {
+            const s = snakeState;
+            const max = s.canvas.width / s.gridSize;
+            let fx, fy;
+            do {
+                fx = Math.floor(Math.random() * max);
+                fy = Math.floor(Math.random() * max);
+            } while (s.snake.some(seg => seg.x === fx && seg.y === fy));
+            s.food = { x: fx, y: fy };
+        }
+
+        function snakeLoop(timestamp) {
+            const s = snakeState;
+            if (activeGamePanel !== 'snake') {
+                animationIds['snake'] = requestAnimationFrame(snakeLoop);
+                return;
+            }
+            if (!s.lastMove) s.lastMove = timestamp;
+            if (timestamp - s.lastMove < s.speed) {
+                animationIds['snake'] = requestAnimationFrame(snakeLoop);
+                return;
+            }
+            s.lastMove = timestamp;
+
+            if (!s.gameOver) {
+                const head = { x: s.snake[0].x + s.dir.x, y: s.snake[0].y + s.dir.y };
+                const max = s.canvas.width / s.gridSize;
+                if (head.x < 0 || head.x >= max || head.y < 0 || head.y >= max) s.gameOver = true;
+                if (s.snake.some(seg => seg.x === head.x && seg.y === head.y)) s.gameOver = true;
+                if (!s.gameOver) {
+                    s.snake.unshift(head);
+                    if (head.x === s.food.x && head.y === s.food.y) {
+                        s.score += 10;
+                        document.getElementById('snakeScore').textContent = s.score;
+                        spawnSnakeFood();
+                        s.speed = Math.max(50, s.speed - 2);
+                    } else {
+                        s.snake.pop();
+                    }
+                } else {
+                    if (s.score > snakeBest) {
+                        snakeBest = s.score;
+                        localStorage.setItem('snakeBest', snakeBest);
+                        document.getElementById('snakeBest').textContent = snakeBest;
+                    }
+                }
+            }
+
+            const ctx = s.ctx;
+            const gs = s.gridSize;
+            ctx.fillStyle = '#0a0a18';
+            ctx.fillRect(0, 0, s.canvas.width, s.canvas.height);
+            ctx.strokeStyle = '#1a1a30';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= s.canvas.width; i += gs) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, s.canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(s.canvas.width, i); ctx.stroke();
+            }
+            ctx.fillStyle = '#e94560';
+            ctx.beginPath();
+            ctx.arc(s.food.x * gs + gs / 2, s.food.y * gs + gs / 2, gs / 2 - 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(s.food.x * gs + gs / 2 - 3, s.food.y * gs + gs / 2 - 3, 3, 0, Math.PI * 2);
+            ctx.fill();
+            s.snake.forEach((seg, i) => {
+                const alpha = 1 - i * 0.03;
+                ctx.fillStyle = i === 0 ? '#4caf84' : `rgba(76,175,132,${Math.max(0.4, alpha)})`;
+                ctx.fillRect(seg.x * gs + 1, seg.y * gs + 1, gs - 2, gs - 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                ctx.fillRect(seg.x * gs + 1, seg.y * gs + 1, gs - 2, gs / 3);
+            });
+            if (s.gameOver) {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillRect(0, 0, s.canvas.width, s.canvas.height);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 28px "Segoe UI"';
+                ctx.textAlign = 'center';
+                ctx.fillText('ИГРА ОКОНЧЕНА', s.canvas.width / 2, s.canvas.height / 2 - 10);
+                ctx.fillStyle = '#f5c518';
+                ctx.font = '16px "Segoe UI"';
+                ctx.fillText('Пробел для перезапуска', s.canvas.width / 2, s.canvas.height / 2 + 30);
+            }
+            animationIds['snake'] = requestAnimationFrame(snakeLoop);
+        }
+
+        // ==================== RACING 1 (ОБГОН, БЫСТРЕЕ, МАШИНЫ) ====================
+        let r1State = {};
+
+        function initRacing1() {
+            const canvas = document.getElementById('racing1Canvas');
+            r1State = {
+                canvas, ctx: canvas.getContext('2d'),
+                carX: canvas.width / 2 - 20, carY: canvas.height - 80,
+                carW: 40, carH: 60,
+                cars: [], score: 0, lives: 3, gameOver: false,
+                speed: 4.5, frameCount: 0,
+            };
+            document.getElementById('r1Score').textContent = '0';
+            document.getElementById('r1Lives').textContent = '3';
+            document.addEventListener('keydown', r1KeyHandler);
+            document.addEventListener('keyup', r1KeyUpHandler);
+            if (animationIds['racing1']) cancelAnimationFrame(animationIds['racing1']);
+            animationIds['racing1'] = requestAnimationFrame(r1Loop);
+        }
+
+        let r1Keys = { left: false, right: false };
+
+        function r1KeyHandler(e) {
+            if (activeGamePanel !== 'racing1') return;
+            if (e.key === 'ArrowLeft' || e.key === 'a') r1Keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd') r1Keys.right = true;
+            if (e.key === ' ' && r1State.gameOver) initRacing1();
+            e.preventDefault();
+        }
+        function r1KeyUpHandler(e) {
+            if (e.key === 'ArrowLeft' || e.key === 'a') r1Keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') r1Keys.right = false;
+        }
+
+        function r1Loop() {
+            const s = r1State;
+            if (activeGamePanel !== 'racing1') {
+                animationIds['racing1'] = requestAnimationFrame(r1Loop);
+                return;
+            }
+            s.frameCount++;
+            const ctx = s.ctx;
+            const cw = s.canvas.width;
+            const ch = s.canvas.height;
+
+            if (!s.gameOver) {
+                if (r1Keys.left) s.carX = Math.max(5, s.carX - 6);
+                if (r1Keys.right) s.carX = Math.min(cw - s.carW - 5, s.carX + 6);
+
+                // Генерация машин-соперников
+                if (s.frameCount % 25 === 0) {
+                    s.cars.push({
+                        x: Math.random() * (cw - 50) + 10,
+                        y: -70,
+                        w: 40 + Math.random() * 10,
+                        h: 55,
+                        speed: 2.5 + Math.random() * 3.5,
+                    });
+                }
+                s.cars.forEach(c => c.y += c.speed);
+                s.cars.forEach(c => {
+                    if (s.carX < c.x + c.w && s.carX + s.carW > c.x &&
+                        s.carY < c.y + c.h && s.carY + s.carH > c.y) {
+                        c.y = ch + 100;
+                        s.lives--;
+                        document.getElementById('r1Lives').textContent = s.lives;
+                        if (s.lives <= 0) s.gameOver = true;
+                    }
+                });
+                s.cars = s.cars.filter(c => c.y < ch + 100);
+                if (s.frameCount % 4 === 0) s.score += 2;
+                document.getElementById('r1Score').textContent = s.score;
+            }
+
+            // Отрисовка
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.strokeStyle = '#fff';
+            ctx.setLineDash([20, 20]);
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cw / 2, 0);
+            ctx.lineTo(cw / 2, ch);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = '#ff0';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(5, 0, cw - 10, ch);
+
+            // Машины-соперники
+            s.cars.forEach(c => {
+                ctx.fillStyle = '#c0392b';
+                ctx.fillRect(c.x, c.y, c.w, c.h);
+                ctx.fillStyle = '#f1c40f';
+                ctx.fillRect(c.x + 5, c.y + 10, 10, 10);
+                ctx.fillRect(c.x + c.w - 15, c.y + 10, 10, 10);
+            });
+
+            // Игрок
+            ctx.fillStyle = '#2e86c1';
+            ctx.fillRect(s.carX, s.carY, s.carW, s.carH);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(s.carX + 8, s.carY + 40, 8, 15);
+            ctx.fillRect(s.carX + s.carW - 16, s.carY + 40, 8, 15);
+
+            if (s.gameOver) {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillRect(0, 0, cw, ch);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 24px "Segoe UI"';
+                ctx.textAlign = 'center';
+                ctx.fillText('АВАРИЯ!', cw / 2, ch / 2 - 10);
+                ctx.fillStyle = '#f5c518';
+                ctx.font = '14px "Segoe UI"';
+                ctx.fillText('Пробел для перезапуска', cw / 2, ch / 2 + 30);
+            }
+            animationIds['racing1'] = requestAnimationFrame(r1Loop);
+        }
+
+        // ==================== RACING 2D (ТРАФИК + МЕЛКИЕ ПРЕПЯТСТВИЯ, БЫСТРЕЕ) ====================
+        let r2State = {};
+
+        function initRacing2D() {
+            const canvas = document.getElementById('racing2dCanvas');
+            r2State = {
+                canvas, ctx: canvas.getContext('2d'),
+                carX: canvas.width / 2 - 15, carY: canvas.height - 80,
+                carW: 30, carH: 50,
+                cars: [], obstacles: [], fuel: 100, score: 0, gameOver: false,
+                frameCount: 0, speed: 3.5,
+            };
+            document.getElementById('r2Score').textContent = '0';
+            document.getElementById('r2Fuel').textContent = '100';
+            document.addEventListener('keydown', r2KeyHandler);
+            document.addEventListener('keyup', r2KeyUpHandler);
+            if (animationIds['racing2d']) cancelAnimationFrame(animationIds['racing2d']);
+            animationIds['racing2d'] = requestAnimationFrame(r2Loop);
+        }
+
+        let r2Keys = { up: false, down: false, left: false, right: false };
+
+        function r2KeyHandler(e) {
+            if (activeGamePanel !== 'racing2d') return;
+            if (e.key === 'ArrowUp' || e.key === 'w') r2Keys.up = true;
+            if (e.key === 'ArrowDown' || e.key === 's') r2Keys.down = true;
+            if (e.key === 'ArrowLeft' || e.key === 'a') r2Keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd') r2Keys.right = true;
+            if (e.key === ' ' && r2State.gameOver) initRacing2D();
+            e.preventDefault();
+        }
+        function r2KeyUpHandler(e) {
+            if (e.key === 'ArrowUp' || e.key === 'w') r2Keys.up = false;
+            if (e.key === 'ArrowDown' || e.key === 's') r2Keys.down = false;
+            if (e.key === 'ArrowLeft' || e.key === 'a') r2Keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') r2Keys.right = false;
+        }
+
+        function r2Loop() {
+            const s = r2State;
+            if (activeGamePanel !== 'racing2d') {
+                animationIds['racing2d'] = requestAnimationFrame(r2Loop);
+                return;
+            }
+            s.frameCount++;
+            const ctx = s.ctx;
+            const cw = s.canvas.width;
+            const ch = s.canvas.height;
+
+            if (!s.gameOver) {
+                if (r2Keys.left) s.carX = Math.max(5, s.carX - 5);
+                if (r2Keys.right) s.carX = Math.min(cw - s.carW - 5, s.carX + 5);
+                if (r2Keys.up) s.carY = Math.max(10, s.carY - 4);
+                if (r2Keys.down) s.carY = Math.min(ch - s.carH - 10, s.carY + 4);
+
+                s.fuel -= 0.035;
+                if (s.fuel <= 0) { s.fuel = 0;
+                    s.gameOver = true; }
+                document.getElementById('r2Fuel').textContent = Math.floor(s.fuel);
+
+                // Машины
+                if (s.frameCount % 35 === 0) {
+                    s.cars.push({
+                        x: Math.random() * (cw - 40) + 5,
+                        y: -60,
+                        w: 30 + Math.random() * 15,
+                        h: 45,
+                        speed: 2 + Math.random() * 3,
+                    });
+                }
+                // Мелкие препятствия (камни/ямы)
+                if (s.frameCount % 70 === 0) {
+                    s.obstacles.push({
+                        x: Math.random() * (cw - 20) + 10,
+                        y: -20,
+                        r: 6 + Math.random() * 7,
+                    });
+                }
+                s.cars.forEach(c => c.y += c.speed);
+                s.obstacles.forEach(o => o.y += 3.5);
+
+                // Столкновение с машинами
+                s.cars.forEach(c => {
+                    if (s.carX < c.x + c.w && s.carX + s.carW > c.x &&
+                        s.carY < c.y + c.h && s.carY + s.carH > c.y) {
+                        s.gameOver = true;
+                    }
+                });
+                // Столкновение с мелкими препятствиями
+                s.obstacles.forEach(o => {
+                    const dx = s.carX + s.carW / 2 - (o.x + o.r / 2);
+                    const dy = s.carY + s.carH / 2 - (o.y + o.r / 2);
+                    if (Math.sqrt(dx * dx + dy * dy) < s.carW / 2 + o.r) {
+                        s.gameOver = true;
+                    }
+                });
+
+                s.cars = s.cars.filter(c => c.y < ch + 100);
+                s.obstacles = s.obstacles.filter(o => o.y < ch + 50);
+                if (s.frameCount % 5 === 0) s.score += Math.floor(s.speed);
+                document.getElementById('r2Score').textContent = s.score;
+            }
+
+            // Отрисовка
+            ctx.fillStyle = '#2d2d2d';
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.strokeStyle = '#555';
+            ctx.setLineDash([15, 15]);
+            for (let lx = cw / 3; lx < cw; lx += cw / 3) {
+                ctx.beginPath();
+                ctx.moveTo(lx, 0);
+                ctx.lineTo(lx, ch);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Препятствия (мелкие)
+            s.obstacles.forEach(o => {
+                ctx.fillStyle = '#7f8c8d';
+                ctx.beginPath();
+                ctx.arc(o.x + o.r / 2, o.y + o.r / 2, o.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#bdc3c7';
+                ctx.beginPath();
+                ctx.arc(o.x + o.r / 2 - 1, o.y + o.r / 2 - 1, o.r / 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Машины-соперники
+            s.cars.forEach(c => {
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(c.x, c.y, c.w, c.h);
+                ctx.fillStyle = '#f39c12';
+                ctx.fillRect(c.x + 3, c.y + 3, c.w - 6, c.h - 6);
+            });
+
+            // Игрок
+            ctx.fillStyle = '#27ae60';
+            ctx.fillRect(s.carX, s.carY, s.carW, s.carH);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(s.carX + 5, s.carY + 5, s.carW - 10, 10);
+            ctx.fillRect(s.carX + 5, s.carY + s.carH - 15, 7, 10);
+            ctx.fillRect(s.carX + s.carW - 12, s.carY + s.carH - 15, 7, 10);
+
+            if (s.gameOver) {
+                ctx.fillStyle = 'rgba(0,0,0,0.75)';
+                ctx.fillRect(0, 0, cw, ch);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 24px "Segoe UI"';
+                ctx.textAlign = 'center';
+                ctx.fillText('АВАРИЯ!', cw / 2, ch / 2 - 10);
+                ctx.fillStyle = '#f5c518';
+                ctx.font = '14px "Segoe UI"';
+                ctx.fillText('Пробел для перезапуска', cw / 2, ch / 2 + 30);
+            }
+            animationIds['racing2d'] = requestAnimationFrame(r2Loop);
+        }
+
+        // ==================== TETRIS ====================
+        let tetrisState = {};
+        const TETROMINOS = [
+            { shape: [[1,1,1,1]], color: '#00f0f0' },
+            { shape: [[1,1],[1,1]], color: '#f0f000' },
+            { shape: [[0,1,0],[1,1,1]], color: '#a000f0' },
+            { shape: [[1,0,0],[1,1,1]], color: '#0000f0' },
+            { shape: [[0,0,1],[1,1,1]], color: '#f0a000' },
+            { shape: [[0,1,1],[1,1,0]], color: '#00f000' },
+            { shape: [[1,1,0],[0,1,1]], color: '#f00000' },
+        ];
+
+        function initTetris() {
+            const canvas = document.getElementById('tetrisCanvas');
+            const ctx = canvas.getContext('2d');
+            const cols = 10, rows = 20, cellSize = canvas.width / cols;
+            tetrisState = {
+                canvas, ctx, cols, rows, cellSize,
+                board: Array.from({ length: rows }, () => Array(cols).fill(0)),
+                piece: null, pieceX: 0, pieceY: 0,
+                score: 0, lines: 0, gameOver: false,
+                lastDrop: 0, dropInterval: 700,
+            };
+            document.getElementById('tetrisScore').textContent = '0';
+            document.getElementById('tetrisLines').textContent = '0';
+            spawnTetrisPiece();
+            document.addEventListener('keydown', tetrisKeyHandler);
+            if (animationIds['tetris']) cancelAnimationFrame(animationIds['tetris']);
+            animationIds['tetris'] = requestAnimationFrame(tetrisLoop);
+        }
+
+        function spawnTetrisPiece() {
+            const s = tetrisState;
+            const random = TETROMINOS[Math.floor(Math.random() * TETROMINOS.length)];
+            s.piece = { shape: random.shape.map(r => [...r]), color: random.color };
+            s.pieceX = Math.floor((s.cols - s.piece.shape[0].length) / 2);
+            s.pieceY = 0;
+            if (collidesTetris(s.piece.shape, s.pieceX, s.pieceY)) s.gameOver = true;
+        }
+
+        function collidesTetris(shape, px, py) {
+            const s = tetrisState;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const bx = px + c, by = py + r;
+                        if (bx < 0 || bx >= s.cols || by >= s.rows) return true;
+                        if (by >= 0 && s.board[by][bx]) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function lockTetrisPiece() {
+            const s = tetrisState;
+            const shape = s.piece.shape;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const by = s.pieceY + r, bx = s.pieceX + c;
+                        if (by >= 0 && by < s.rows && bx >= 0 && bx < s.cols) s.board[by][bx] = s.piece.color;
+                    }
+                }
+            }
+            let cleared = 0;
+            for (let r = s.rows - 1; r >= 0; r--) {
+                if (s.board[r].every(cell => cell !== 0)) {
+                    s.board.splice(r, 1);
+                    s.board.unshift(Array(s.cols).fill(0));
+                    cleared++;
+                    r++;
+                }
+            }
+            if (cleared > 0) {
+                s.lines += cleared;
+                s.score += [0, 100, 300, 500, 800][cleared];
+                s.dropInterval = Math.max(80, 700 - s.lines * 15);
+                document.getElementById('tetrisScore').textContent = s.score;
+                document.getElementById('tetrisLines').textContent = s.lines;
+            }
+            spawnTetrisPiece();
+        }
+
+        function tetrisKeyHandler(e) {
+            if (activeGamePanel !== 'tetris') return;
+            const s = tetrisState;
+            if (s.gameOver) { if (e.key === ' ') initTetris(); return; }
+            const key = e.key.toLowerCase();
+            if (key === 'arrowleft' || key === 'a') { if (!collidesTetris(s.piece.shape, s.pieceX - 1, s.pieceY)) s.pieceX--; }
+            if (key === 'arrowright' || key === 'd') { if (!collidesTetris(s.piece.shape, s.pieceX + 1, s.pieceY)) s.pieceX++; }
+            if (key === 'arrowdown' || key === 's') { if (!collidesTetris(s.piece.shape, s.pieceX, s.pieceY + 1)) s.pieceY++; }
+            if (key === 'arrowup' || key === 'w') {
+                const rotated = s.piece.shape[0].map((_, i) => s.piece.shape.map(r => r[i]).reverse());
+                if (!collidesTetris(rotated, s.pieceX, s.pieceY)) s.piece.shape = rotated;
+            }
+            if (key === ' ') {
+                while (!collidesTetris(s.piece.shape, s.pieceX, s.pieceY + 1)) s.pieceY++;
+                lockTetrisPiece();
+            }
+            e.preventDefault();
+        }
+
+        function tetrisLoop(timestamp) {
+            const s = tetrisState;
+            if (activeGamePanel !== 'tetris') { animationIds['tetris'] = requestAnimationFrame(tetrisLoop); return; }
+            if (!s.lastDrop) s.lastDrop = timestamp;
+            if (!s.gameOver && timestamp - s.lastDrop > s.dropInterval) {
+                s.lastDrop = timestamp;
+                if (!collidesTetris(s.piece.shape, s.pieceX, s.pieceY + 1)) s.pieceY++;
+                else lockTetrisPiece();
+            }
+            drawTetris();
+            animationIds['tetris'] = requestAnimationFrame(tetrisLoop);
+        }
+
+        function drawTetris() {
+            const s = tetrisState;
+            const ctx = s.ctx;
+            const cs = s.cellSize;
+            ctx.fillStyle = '#0a0a18';
+            ctx.fillRect(0, 0, s.canvas.width, s.canvas.height);
+            for (let r = 0; r < s.rows; r++) {
+                for (let c = 0; c < s.cols; c++) {
+                    if (s.board[r][c]) {
+                        ctx.fillStyle = s.board[r][c];
+                        ctx.fillRect(c * cs + 1, r * cs + 1, cs - 2, cs - 2);
+                        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                        ctx.fillRect(c * cs + 1, r * cs + 1, cs - 2, cs / 3);
+                    }
+                }
+            }
+            if (s.piece && !s.gameOver) {
+                const shape = s.piece.shape;
+                ctx.fillStyle = s.piece.color;
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (shape[r][c]) {
+                            const px = (s.pieceX + c) * cs, py = (s.pieceY + r) * cs;
+                            ctx.fillRect(px + 1, py + 1, cs - 2, cs - 2);
+                            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                            ctx.fillRect(px + 1, py + 1, cs - 2, cs / 3);
+                            ctx.fillStyle = s.piece.color;
+                        }
+                    }
+                }
+            }
+            ctx.strokeStyle = '#1a1a30';
+            ctx.lineWidth = 0.5;
+            for (let r = 0; r <= s.rows; r++) { ctx.beginPath();
+                ctx.moveTo(0, r * cs);
+                ctx.lineTo(s.canvas.width, r * cs);
+                ctx.stroke(); }
+            for (let c = 0; c <= s.cols; c++) { ctx.beginPath();
+                ctx.moveTo(c * cs, 0);
+                ctx.lineTo(c * cs, s.canvas.height);
+                ctx.stroke(); }
+            if (s.gameOver) {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)';
+                ctx.fillRect(0, 0, s.canvas.width, s.canvas.height);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 22px "Segoe UI"';
+                ctx.textAlign = 'center';
+                ctx.fillText('ИГРА ОКОНЧЕНА', s.canvas.width / 2, s.canvas.height / 2);
+                ctx.fillStyle = '#f5c518';
+                ctx.font = '13px "Segoe UI"';
+                ctx.fillText('Пробел для перезапуска', s.canvas.width / 2, s.canvas.height / 2 + 28);
+            }
+        }
+
+        // ==================== BAGGAGE CHECK ====================
+        const NORMAL_ITEMS = [
+            '👕 Футболка','👖 Джинсы','📚 Книга','📱 Телефон','🍫 Шоколад','🧴 Шампунь','🎁 Сувенир','👟 Кроссовки','📷 Фотоаппарат','🧣 Шарф','🕶️ Очки','💍 Бижутерия','📓 Блокнот','🖊️ Ручка','🧸 Игрушка','🎧 Наушники','⌚ Часы','🧤 Перчатки','📰 Журнал','🍪 Печенье','🧢 Кепка','💄 Косметика','🧦 Носки','🔦 Фонарик','🎵 Плеер','📅 Календарь','🪥 Зубная щётка','🧼 Мыло','💊 Витамины','🎀 Лента',
+        ];
+        const PROHIBITED_ITEMS = [
+            '🔫 Пистолет','🔪 Нож','💣 Граната','💊 Наркотики','🧪 Химикаты','💎 Краденое','📜 Поддельные документы','🦴 Редкие животные','💰 Фальшивые деньги','⚔️ Кастет','🧨 Динамит','🔧 Отмычки','💉 Запрещённые препараты','🪓 Топор','🗡️ Кинжал',
+        ];
+
+        let baggageState = {
+            round: 1, correct: 0, wrong: 0, currentItems: [], prohibitedCount: 0, inspected: false, decided: false,
+        };
+
+        function initBaggage() {
+            baggageState = { round: 1, correct: 0, wrong: 0, currentItems: [], prohibitedCount: 0, inspected: false, decided: false };
+            updateBaggageUI();
+            generateBaggage();
+        }
+
+        function generateBaggage() {
+            const bs = baggageState;
+            bs.inspected = false;
+            bs.decided = false;
+            const totalItems = 5 + Math.floor(Math.random() * 6);
+            bs.prohibitedCount = Math.floor(Math.random() * 4);
+            if (Math.random() < 0.15) bs.prohibitedCount = Math.floor(Math.random() * 3) + 2;
+            const items = [];
+            const shuffledProhibited = [...PROHIBITED_ITEMS].sort(() => Math.random() - 0.5);
+            for (let i = 0; i < Math.min(bs.prohibitedCount, shuffledProhibited.length); i++) {
+                items.push({ name: shuffledProhibited[i], prohibited: true });
+            }
+            const shuffledNormal = [...NORMAL_ITEMS].sort(() => Math.random() - 0.5);
+            const normalCount = Math.max(2, totalItems - items.length);
+            for (let i = 0; i < Math.min(normalCount, shuffledNormal.length); i++) {
+                items.push({ name: shuffledNormal[i], prohibited: false });
+            }
+            bs.currentItems = items.sort(() => Math.random() - 0.5);
+            bs.prohibitedCount = bs.currentItems.filter(i => i.prohibited).length;
+            document.getElementById('suitcase').classList.remove('open');
+            document.getElementById('suitcaseInside').innerHTML = '';
+            document.getElementById('btnInspect').disabled = false;
+            document.getElementById('btnPass').disabled = true;
+            document.getElementById('btnPolice').disabled = true;
+            document.getElementById('btnNextBag').disabled = true;
+            document.getElementById('bagFeedback').style.display = 'none';
+            document.getElementById('bagHint').textContent = '👆 Нажми на чемодан или кнопку "Проверка" чтобы открыть';
+            updateBaggageUI();
+        }
+
+        function inspectBaggage() {
+            const bs = baggageState;
+            if (bs.inspected) return;
+            bs.inspected = true;
+            const suitcase = document.getElementById('suitcase');
+            const inside = document.getElementById('suitcaseInside');
+            suitcase.classList.add('open');
+            inside.innerHTML = '';
+            bs.currentItems.forEach((item, i) => {
+                setTimeout(() => {
+                    const span = document.createElement('span');
+                    span.className = 'item-found' + (item.prohibited ? ' prohibited' : '');
+                    span.textContent = item.name;
+                    inside.appendChild(span);
+                }, i * 120);
+            });
+            document.getElementById('btnInspect').disabled = true;
+            document.getElementById('btnPass').disabled = false;
+            document.getElementById('btnPolice').disabled = false;
+            document.getElementById('bagHint').textContent = '🔍 Багаж открыт! Прими решение: пропустить или вызвать полицию?';
+        }
+
+        function decideBaggage(decision) {
+            const bs = baggageState;
+            if (bs.decided || !bs.inspected) return;
+            bs.decided = true;
+            const fb = document.getElementById('bagFeedback');
+            fb.style.display = 'block';
+            const shouldCallPolice = bs.prohibitedCount > 1;
+            const playerCalledPolice = decision === 'police';
+            const isCorrect = shouldCallPolice === playerCalledPolice;
+            if (isCorrect) {
+                bs.correct++;
+                fb.className = 'feedback-msg correct';
+                fb.textContent = decision === 'police' ?
+                    `✅ Верно! Обнаружено ${bs.prohibitedCount} запрещённых предмета(ов). Полиция вызвана!` :
+                    `✅ Верно! Только ${bs.prohibitedCount} запрещённых предмета(ов). Багаж пропущен.`;
+            } else {
+                bs.wrong++;
+                fb.className = 'feedback-msg wrong';
+                fb.textContent = decision === 'police' ?
+                    `❌ Ошибка! Всего ${bs.prohibitedCount} запрещённых предмета(ов). Не нужно было вызывать полицию (ложная тревога)!` :
+                    `❌ Ошибка! Обнаружено ${bs.prohibitedCount} запрещённых предмета(ов). Надо было вызвать полицию!`;
+            }
+            document.getElementById('btnPass').disabled = true;
+            document.getElementById('btnPolice').disabled = true;
+            document.getElementById('btnNextBag').disabled = false;
+            document.getElementById('bagHint').textContent = '';
+            updateBaggageUI();
+        }
+
+        function nextBaggage() {
+            baggageState.round++;
+            updateBaggageUI();
+            generateBaggage();
+        }
+
+        function updateBaggageUI() {
+            document.getElementById('bagCorrect').textContent = baggageState.correct;
+            document.getElementById('bagWrong').textContent = baggageState.wrong;
+            document.getElementById('bagRound').textContent = baggageState.round;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('suitcase').addEventListener('click', () => {
+                if (!baggageState.inspected && activeGamePanel === 'baggage') inspectBaggage();
+            });
+        });
+
+        console.log('🎮 Мини-Игры Хаб готов! Гонки обновлены: машины и скорость.');
+    </script>
+</body>
+</html>
